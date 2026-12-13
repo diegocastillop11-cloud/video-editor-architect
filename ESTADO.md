@@ -1,6 +1,6 @@
 # ESTADO
 
-Estado: Reel navideño de nakymi.cl v3 (18.5 s, 1080×1920, sin audio) renderizado en `proyectos/2026-12-13-navidad-nakymi/salida/final-v3.mp4`; falta la revisión del creador y la música en Instagram.
+Estado: Reel navideño de nakymi.cl v4 (18.5 s, 1080×1920, sin audio) renderizado en `proyectos/2026-12-13-navidad-nakymi/salida/final-v4.mp4`; falta la revisión del creador y la música en Instagram.
 
 ## Qué se hizo
 
@@ -11,10 +11,11 @@ Estado: Reel navideño de nakymi.cl v3 (18.5 s, 1080×1920, sin audio) renderiza
 - Higgsfield (plan free) rechaza generar imágenes ("Requires basic plan or higher"). No se gastaron créditos. Hosts `upload.higgsfield.ai` y `d2ol7oe51mr4n9.cloudfront.net` quedaron permitidos en el entorno personal.
 
 - v3 (cambios pedidos): la foto del creador puesta vuelve con su fondo original; poleras recortadas sobre fondo blanco (antes rojo); textos e información más grandes y visibles desde el primer fotograma (sin fundido ni pop en la escena 0; el cartel de último despacho se ve desde el inicio).
+- v4: la web aparece con la URL completa `http://nakymi.shop` en el catálogo y en el cierre.
 
 ## Qué sigue
 
-- Que el creador revise `final-v3.mp4` y pida cambios (v4 sin tocar v1, v2 ni v3).
+- Que el creador revise `final-v4.mp4` y pida cambios (v5 sin tocar las anteriores).
 - Opcional: con plan Basic de Higgsfield, fondos navideños reales con IA y poleras sin el estiramiento de la percha.
 - Clarice y Salí con tu mujer no recortan limpio (poleras cortadas por el borde de la foto): solo van como primer plano.
 

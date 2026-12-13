@@ -277,7 +277,7 @@ const Catalogo: React.FC<{e: Escena; proyecto: string}> = ({e, proyecto}) => {
 							opacity: p,
 							transform: `translateY(${(1 - p) * 30}px)`,
 							...(grande
-								? {fontSize: 108, whiteSpace: 'nowrap', backgroundImage: ORO, WebkitBackgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 5px 0 rgba(0,0,0,.45))'}
+								? {fontSize: Math.min(108, Math.floor(790 / (Math.max(1, t.length) * 0.62))), whiteSpace: 'nowrap', backgroundImage: ORO, WebkitBackgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 5px 0 rgba(0,0,0,.45))'}
 								: {fontSize: 50, letterSpacing: 1, color: '#ffe9b0', textTransform: 'uppercase', textShadow: '0 4px 0 rgba(0,0,0,0.4)'}),
 						}}
 					>
