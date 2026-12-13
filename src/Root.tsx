@@ -3,6 +3,8 @@
 // id: er-2f298797
 import {Composition} from 'remotion';
 import {Reel} from './reel/Reel';
+import {Vitrina} from './vitrina/Vitrina';
+import {datosVacios, duracionTotal, type DatosVitrina} from './vitrina/datos';
 import {EdicionBase, edicionVacia, type Edicion} from './esquema/edicion';
 
 /**
@@ -11,6 +13,7 @@ import {EdicionBase, edicionVacia, type Edicion} from './esquema/edicion';
  * Ojo: Remotion NO valida las props contra el schema al renderizar; eso lo hace herramientas/validar.ts.
  */
 export const RemotionRoot: React.FC = () => (
+	<>
 	<Composition
 		id="Reel"
 		component={Reel}
@@ -24,4 +27,19 @@ export const RemotionRoot: React.FC = () => (
 			durationInFrames: Math.max(1, Math.round(props.duracion_s * 30)),
 		})}
 	/>
+	{/* Montaje de fotos de producto con marco navideño (1080×1920, sin audio): props = proyectos/<slug>/vitrina-vN.json */}
+	<Composition
+		id="Vitrina"
+		component={Vitrina}
+		width={1080}
+		height={1920}
+		fps={30}
+		durationInFrames={90}
+		defaultProps={datosVacios}
+		calculateMetadata={({props}: {props: DatosVitrina}) => ({
+			durationInFrames: Math.max(1, duracionTotal(props)),
+			fps: props.fps,
+		})}
+	/>
+	</>
 );
