@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Easing, Img, Sequence, interpolate, spring, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {Acebo, Banquina, Bokeh, Destellos, Guirnalda, H, Marco, Nieve, W} from './Adornos';
-import {type DatosVitrina, type Escena, OV, VENTANA, cuadrosDe, inicios} from './datos';
+import {type DatosVitrina, type Escena, type Miniatura, OV, VENTANA, cuadrosDe, inicios} from './datos';
 
 const FUENTE = '"Inter", "DejaVu Sans", sans-serif';
 const ORO = 'linear-gradient(135deg,#fff0b8 0%,#e9b84a 28%,#a8741b 52%,#f7d77a 76%,#b98322 100%)';
@@ -117,20 +117,198 @@ const Tarjeta: React.FC<{e: Escena; dur: number}> = ({e, dur}) => {
 	);
 };
 
+/* ---------- Fondo cálido para prendas (halo dorado + rojo, con luces) ---------- */
+const FondoCalido: React.FC = () => (
+	<AbsoluteFill>
+		<AbsoluteFill style={{background: 'radial-gradient(75% 60% at 50% 42%, #ffe9b0 0%, #f2b24f 20%, #b3281f 52%, #4a0b0e 84%, #260507 100%)'}} />
+		<div style={{position: 'absolute', left: -140, top: -40, width: 1080, height: 1920, opacity: 0.8}}>
+			<Bokeh />
+		</div>
+		<AbsoluteFill style={{background: 'radial-gradient(120% 100% at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%)'}} />
+	</AbsoluteFill>
+);
+
+const CapaPrenda: React.FC<{e: Escena; proyecto: string; dur: number}> = ({e, proyecto, dur}) => {
+	const f = useCurrentFrame();
+	const {w, h} = VENTANA;
+	const alpha = interpolate(f, [0, OV], [0, 1], salida);
+	const aw = e.recorte_ancho ?? 1000;
+	const ah = e.recorte_alto ?? 1400;
+	const mS = e.margen_sup ?? 40;
+	const mI = e.margen_inf ?? 30;
+	const fit = Math.min((w * 0.94) / aw, (h - mS - mI) / ah);
+	const iw = aw * fit;
+	const ih = ah * fit;
+	const left = (w - iw) / 2;
+	const top = e.anclaje === 'abajo' ? h - mI - ih : mS + (h - mS - mI - ih) / 2;
+	const foco = e.enfoque ?? {x: 0.5, y: 0.45};
+	const fx = left + foco.x * iw;
+	const fy = top + foco.y * ih;
+	const REV = Math.min(22, Math.round(dur * 0.55));
+	const te = Easing.out(Easing.cubic)(clamp(f / REV, 0, 1));
+	const zFin = e.zoom ?? 1;
+	const z0 = e.zoom_ini ?? zFin;
+	const deriva = interpolate(f, [REV, dur + OV], [0, 0.05], salida);
+	const z = lerp(z0, zFin, te) + deriva;
+	const dx = (w / 2 - fx) * (1 - te);
+	const dy = (h / 2 - fy) * (1 - te);
+	const flota = Math.sin(f * 0.09) * 7;
+	const giro = Math.sin(f * 0.06) * 1.1;
+	const flash = interpolate(f, [0, 7], [0.3, 0], salida);
+	return (
+		<AbsoluteFill style={{opacity: alpha}}>
+			<FondoCalido />
+			<div
+				style={{
+					position: 'absolute',
+					left: 0,
+					top: 0,
+					width: w,
+					height: h,
+					transformOrigin: `${fx}px ${fy}px`,
+					transform: `translate(${dx}px, ${dy + flota}px) rotate(${giro}deg) scale(${z})`,
+				}}
+			>
+				<Img
+					src={staticFile(`p/${proyecto}/${e.recorte}`)}
+					style={{
+						position: 'absolute',
+						left,
+						top,
+						width: iw,
+						height: ih,
+						filter: 'drop-shadow(0 26px 30px rgba(0,0,0,0.6)) drop-shadow(0 0 26px rgba(255,214,140,0.28))',
+					}}
+				/>
+			</div>
+			<AbsoluteFill style={{background: '#fff', opacity: flash}} />
+		</AbsoluteFill>
+	);
+};
+
+const Miniaturas: React.FC<{items: Miniatura[]; proyecto: string}> = ({items, proyecto}) => {
+	const f = useCurrentFrame();
+	const {fps} = useVideoConfig();
+	const TW = 252;
+	const TH = 336;
+	const GAP = 22;
+	const x0 = (VENTANA.w - (3 * TW + 2 * GAP)) / 2;
+	return (
+		<>
+			{items.map((m, i) => {
+				const col = i % 3;
+				const fila = Math.floor(i / 3);
+				const p = spring({frame: f - 6 - i * 4, fps, config: {damping: 12, stiffness: 150, mass: 0.7}});
+				const base = Math.max(TW / m.ancho, TH / m.alto);
+				const fit = Math.min((TW * 0.96) / m.ancho, (TH * 0.96) / m.alto);
+				const foco = m.enfoque ?? {x: 0.5, y: 0.5};
+				const zoom = m.zoom ?? 1;
+				return (
+					<div
+						key={i}
+						style={{
+							position: 'absolute',
+							left: x0 + col * (TW + GAP),
+							top: 195 + fila * (TH + GAP),
+							width: TW,
+							height: TH,
+							borderRadius: 16,
+							overflow: 'hidden',
+							boxShadow: '0 0 0 4px #f4cf74, 0 12px 22px rgba(0,0,0,0.5)',
+							transform: `scale(${0.4 + 0.6 * p})`,
+							opacity: clamp(p * 1.5, 0, 1),
+						}}
+					>
+						{m.modo === 'recorte' ? (
+							<>
+								<AbsoluteFill style={{background: 'radial-gradient(80% 65% at 50% 42%, #ffe9b0 0%, #f2b24f 22%, #b3281f 58%, #4a0b0e 100%)'}} />
+								<Img
+									src={staticFile(`p/${proyecto}/${m.archivo}`)}
+									style={{
+										position: 'absolute',
+										left: (TW - m.ancho * fit) / 2,
+										top: (TH - m.alto * fit) / 2,
+										width: m.ancho * fit,
+										height: m.alto * fit,
+										filter: 'drop-shadow(0 8px 10px rgba(0,0,0,0.55))',
+									}}
+								/>
+							</>
+						) : (
+							<Img
+								src={staticFile(`p/${proyecto}/${m.archivo}`)}
+								style={{
+									position: 'absolute',
+									left: 0,
+									top: 0,
+									width: m.ancho * base * zoom,
+									height: m.alto * base * zoom,
+									transform: `translate(${clamp(TW / 2 - foco.x * m.ancho * base * zoom, TW - m.ancho * base * zoom, 0)}px, ${clamp(TH / 2 - foco.y * m.alto * base * zoom, TH - m.alto * base * zoom, 0)}px)`,
+								}}
+							/>
+						)}
+					</div>
+				);
+			})}
+		</>
+	);
+};
+
+const Catalogo: React.FC<{e: Escena; proyecto: string}> = ({e, proyecto}) => {
+	const f = useCurrentFrame();
+	const {fps} = useVideoConfig();
+	const alpha = interpolate(f, [0, OV], [0, 1], salida);
+	const pie = e.pie ?? [];
+	return (
+		<AbsoluteFill style={{opacity: alpha}}>
+			<AbsoluteFill style={{background: 'radial-gradient(120% 90% at 50% 20%, #1a5a3a 0%, #0d3323 55%, #071c14 100%)'}} />
+			<Miniaturas items={e.miniaturas ?? []} proyecto={proyecto} />
+			{pie.map((t, i) => {
+				const p = spring({frame: f - 26 - i * 6, fps, config: {damping: 13, stiffness: 130, mass: 0.8}});
+				const grande = i === pie.length - 1;
+				return (
+					<div
+						key={i}
+						style={{
+							position: 'absolute',
+							left: 0,
+							width: '100%',
+							top: grande ? 975 : 905 + i * 62,
+							textAlign: 'center',
+							fontFamily: FUENTE,
+							fontWeight: 900,
+							opacity: p,
+							transform: `translateY(${(1 - p) * 30}px)`,
+							...(grande
+								? {fontSize: 104, backgroundImage: ORO, WebkitBackgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 5px 0 rgba(0,0,0,.45))'}
+								: {fontSize: 34, letterSpacing: 3, color: '#ffe9b0', textTransform: 'uppercase'}),
+						}}
+					>
+						{t}
+					</div>
+				);
+			})}
+		</AbsoluteFill>
+	);
+};
+
 const CapaFoto: React.FC<{e: Escena; proyecto: string; dur: number}> = ({e, proyecto, dur}) => {
 	const f = useCurrentFrame();
 	const {w, h} = VENTANA;
 	const alpha = interpolate(f, [0, OV], [0, 1], salida);
+	if (e.tipo === 'prenda') return <CapaPrenda e={e} proyecto={proyecto} dur={dur} />;
+	if (e.tipo === 'catalogo') return <Catalogo e={e} proyecto={proyecto} />;
 	if (e.tipo !== 'foto') return <AbsoluteFill style={{opacity: alpha}}><Tarjeta e={e} dur={dur} /></AbsoluteFill>;
 
 	const aw = e.foto_ancho ?? 1500;
 	const ah = e.foto_alto ?? 2000;
 	const base = Math.max(w / aw, h / ah);
-	const REV = 22;
+	const REV = Math.min(22, Math.round(dur * 0.55));
 	const te = Easing.out(Easing.cubic)(clamp(f / REV, 0, 1));
-	const z0 = e.zoom_ini ?? 1;
-	const deriva = interpolate(f, [REV, dur + OV], [0, 0.07], salida);
-	let z = lerp(z0, 1, te) + (e.pan ? 0 : deriva);
+	const zFin = e.zoom ?? 1;
+	const z0 = e.zoom_ini ?? zFin;
+	const deriva = interpolate(f, [REV, dur + OV], [0, 0.06], salida);
+	let z = lerp(z0, zFin, te) + (e.pan ? 0 : deriva);
 	let fx = 0.5;
 	let fy = 0.5;
 	if (e.pan) {
@@ -140,8 +318,8 @@ const CapaFoto: React.FC<{e: Escena; proyecto: string; dur: number}> = ({e, proy
 		z = 1 + 0.03 * Math.sin(p * Math.PI);
 	} else {
 		const e0 = e.enfoque ?? {x: 0.5, y: 0.5};
-		fx = lerp(e0.x, 0.5, te);
-		fy = lerp(e0.y, 0.5, te);
+		fx = e0.x;
+		fy = e0.y;
 	}
 	const iw = aw * base * z;
 	const ih = ah * base * z;
@@ -267,6 +445,18 @@ const CapaTexto: React.FC<{e: Escena; dur: number}> = ({e, dur}) => {
 		<AbsoluteFill style={{opacity: fuera}}>
 			{e.titular ? <Banner texto={e.titular} sub={e.subtitular} y={e.titular_y ?? 266} p={pT} /> : null}
 			{e.etiqueta ? <Cinta texto={e.etiqueta} y={1352} p={pE} /> : null}
+		</AbsoluteFill>
+	);
+};
+
+const BloqueTexto: React.FC<{b: {texto: string; sub?: string; y: number}; dur: number}> = ({b, dur}) => {
+	const f = useCurrentFrame();
+	const {fps} = useVideoConfig();
+	const p = spring({frame: f - 3, fps, config: {damping: 11, stiffness: 150, mass: 0.7}});
+	const fuera = interpolate(f, [dur - 4, dur], [1, 0], salida);
+	return (
+		<AbsoluteFill style={{opacity: fuera}}>
+			<Banner texto={b.texto} sub={b.sub} y={b.y} p={p} />
 		</AbsoluteFill>
 	);
 };
@@ -401,6 +591,14 @@ export const Vitrina: React.FC<DatosVitrina> = (d) => {
 					<CapaTexto e={e} dur={cuadrosDe(e, d.fps)} />
 				</Sequence>
 			))}
+			{(d.bloques ?? []).map((b, i) => {
+				const dur = d.escenas.slice(b.desde, b.hasta + 1).reduce((a, e) => a + cuadrosDe(e, d.fps), 0);
+				return (
+					<Sequence key={`b-${i}`} from={ini[b.desde]} durationInFrames={dur} layout="none">
+						<BloqueTexto b={b} dur={dur} />
+					</Sequence>
+				);
+			})}
 			<Pill texto={d.despacho} opacidad={opPill} />
 			<Marco />
 			<Guirnalda />
