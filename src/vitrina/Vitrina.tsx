@@ -27,18 +27,18 @@ const Tarjeta: React.FC<{e: Escena; dur: number}> = ({e, dur}) => {
 		return (
 			<AbsoluteFill>
 				{fondo}
-				<div style={{position: 'absolute', top: 90, width: '100%', textAlign: 'center', opacity: entra(0), fontFamily: FUENTE}}>
-					<div style={{fontSize: 44, fontWeight: 800, letterSpacing: 8, color: '#ffe9b0'}}>ÚLTIMO DESPACHO</div>
+				<div style={{position: 'absolute', top: 50, width: '100%', textAlign: 'center', opacity: entra(0), fontFamily: FUENTE}}>
+					<div style={{fontSize: 66, fontWeight: 900, letterSpacing: 5, color: '#ffe9b0'}}>ÚLTIMO DESPACHO</div>
 				</div>
 				<div
 					style={{
 						position: 'absolute',
-						top: 130,
+						top: 100,
 						width: '100%',
 						textAlign: 'center',
 						fontFamily: FUENTE,
 						fontWeight: 900,
-						fontSize: 470,
+						fontSize: 520,
 						lineHeight: 1,
 						transform: `scale(${entra(4) * pulso})`,
 						backgroundImage: ORO,
@@ -52,13 +52,13 @@ const Tarjeta: React.FC<{e: Escena; dur: number}> = ({e, dur}) => {
 				<div
 					style={{
 						position: 'absolute',
-						top: 640,
+						top: 598,
 						width: '100%',
 						textAlign: 'center',
 						fontFamily: FUENTE,
 						fontWeight: 900,
-						fontSize: 78,
-						letterSpacing: 10,
+						fontSize: 98,
+						letterSpacing: 6,
 						color: '#fff',
 						opacity: entra(10),
 					}}
@@ -74,12 +74,12 @@ const Tarjeta: React.FC<{e: Escena; dur: number}> = ({e, dur}) => {
 	return (
 		<AbsoluteFill>
 			{fondo}
-			<div style={{position: 'absolute', top: 72, width: '100%', textAlign: 'center', fontFamily: FUENTE, opacity: entra(0)}}>
+			<div style={{position: 'absolute', top: 40, width: '100%', textAlign: 'center', fontFamily: FUENTE, opacity: entra(0)}}>
 				<div
 					style={{
 						fontWeight: 900,
-						fontSize: 78,
-						letterSpacing: 4,
+						fontSize: 86,
+						letterSpacing: 3,
 						backgroundImage: ORO,
 						WebkitBackgroundClip: 'text',
 						color: 'transparent',
@@ -91,7 +91,7 @@ const Tarjeta: React.FC<{e: Escena; dur: number}> = ({e, dur}) => {
 			</div>
 			{filas.map((t, i) => {
 				const [rotulo, valor] = t.split('|');
-				const y = 205 + i * 200;
+				const y = 180 + i * 225;
 				const p = entra(8 + i * 7);
 				return (
 					<div
@@ -107,9 +107,9 @@ const Tarjeta: React.FC<{e: Escena; dur: number}> = ({e, dur}) => {
 							transform: `translateY(${(1 - p) * 40}px)`,
 						}}
 					>
-						<div style={{fontSize: 32, fontWeight: 800, letterSpacing: 6, color: '#ffd9a0'}}>{rotulo}</div>
-						<div style={{fontSize: valor && valor.length > 14 ? 66 : 82, fontWeight: 900, color: '#fff', textShadow: '0 5px 0 rgba(0,0,0,.4)'}}>{valor}</div>
-						<div style={{height: 3, margin: '14px auto 0', width: 420, background: ORO, opacity: 0.8, borderRadius: 3}} />
+						<div style={{fontSize: 46, fontWeight: 900, letterSpacing: 5, color: '#ffd9a0'}}>{rotulo}</div>
+						<div style={{fontSize: Math.min(104, Math.floor(700 / (Math.max(1, (valor ?? '').length) * 0.62))), whiteSpace: 'nowrap', fontWeight: 900, color: '#fff', lineHeight: 1.05, textShadow: '0 5px 0 rgba(0,0,0,.4)'}}>{valor}</div>
+						<div style={{height: 4, margin: '10px auto 0', width: 520, background: ORO, opacity: 0.85, borderRadius: 3}} />
 					</div>
 				);
 			})}
@@ -120,18 +120,15 @@ const Tarjeta: React.FC<{e: Escena; dur: number}> = ({e, dur}) => {
 /* ---------- Fondo cálido para prendas (halo dorado + rojo, con luces) ---------- */
 const FondoCalido: React.FC = () => (
 	<AbsoluteFill>
-		<AbsoluteFill style={{background: 'radial-gradient(75% 60% at 50% 42%, #ffe9b0 0%, #f2b24f 20%, #b3281f 52%, #4a0b0e 84%, #260507 100%)'}} />
-		<div style={{position: 'absolute', left: -140, top: -40, width: 1080, height: 1920, opacity: 0.8}}>
-			<Bokeh />
-		</div>
-		<AbsoluteFill style={{background: 'radial-gradient(120% 100% at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%)'}} />
+		<AbsoluteFill style={{background: 'radial-gradient(90% 75% at 50% 40%, #ffffff 0%, #f6f8fa 55%, #e3e8ed 100%)'}} />
+		<AbsoluteFill style={{background: 'radial-gradient(130% 100% at 50% 45%, rgba(0,0,0,0) 70%, rgba(40,60,80,0.14) 100%)'}} />
 	</AbsoluteFill>
 );
 
-const CapaPrenda: React.FC<{e: Escena; proyecto: string; dur: number}> = ({e, proyecto, dur}) => {
+const CapaPrenda: React.FC<{e: Escena; proyecto: string; dur: number; primera?: boolean}> = ({e, proyecto, dur, primera}) => {
 	const f = useCurrentFrame();
 	const {w, h} = VENTANA;
-	const alpha = interpolate(f, [0, OV], [0, 1], salida);
+	const alpha = primera ? 1 : interpolate(f, [0, OV], [0, 1], salida);
 	const aw = e.recorte_ancho ?? 1000;
 	const ah = e.recorte_alto ?? 1400;
 	const mS = e.margen_sup ?? 40;
@@ -154,7 +151,7 @@ const CapaPrenda: React.FC<{e: Escena; proyecto: string; dur: number}> = ({e, pr
 	const dy = (h / 2 - fy) * (1 - te);
 	const flota = Math.sin(f * 0.09) * 7;
 	const giro = Math.sin(f * 0.06) * 1.1;
-	const flash = interpolate(f, [0, 7], [0.3, 0], salida);
+	const flash = primera ? 0 : interpolate(f, [0, 7], [0.3, 0], salida);
 	return (
 		<AbsoluteFill style={{opacity: alpha}}>
 			<FondoCalido />
@@ -177,7 +174,7 @@ const CapaPrenda: React.FC<{e: Escena; proyecto: string; dur: number}> = ({e, pr
 						top,
 						width: iw,
 						height: ih,
-						filter: 'drop-shadow(0 26px 30px rgba(0,0,0,0.6)) drop-shadow(0 0 26px rgba(255,214,140,0.28))',
+						filter: 'drop-shadow(0 26px 26px rgba(20,30,40,0.38))',
 					}}
 				/>
 			</div>
@@ -190,7 +187,7 @@ const Miniaturas: React.FC<{items: Miniatura[]; proyecto: string}> = ({items, pr
 	const f = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const TW = 252;
-	const TH = 336;
+	const TH = 300;
 	const GAP = 22;
 	const x0 = (VENTANA.w - (3 * TW + 2 * GAP)) / 2;
 	return (
@@ -209,7 +206,7 @@ const Miniaturas: React.FC<{items: Miniatura[]; proyecto: string}> = ({items, pr
 						style={{
 							position: 'absolute',
 							left: x0 + col * (TW + GAP),
-							top: 195 + fila * (TH + GAP),
+							top: 222 + fila * (TH + GAP),
 							width: TW,
 							height: TH,
 							borderRadius: 16,
@@ -221,7 +218,7 @@ const Miniaturas: React.FC<{items: Miniatura[]; proyecto: string}> = ({items, pr
 					>
 						{m.modo === 'recorte' ? (
 							<>
-								<AbsoluteFill style={{background: 'radial-gradient(80% 65% at 50% 42%, #ffe9b0 0%, #f2b24f 22%, #b3281f 58%, #4a0b0e 100%)'}} />
+								<AbsoluteFill style={{background: 'radial-gradient(90% 75% at 50% 40%, #ffffff 0%, #f6f8fa 55%, #e3e8ed 100%)'}} />
 								<Img
 									src={staticFile(`p/${proyecto}/${m.archivo}`)}
 									style={{
@@ -230,7 +227,7 @@ const Miniaturas: React.FC<{items: Miniatura[]; proyecto: string}> = ({items, pr
 										top: (TH - m.alto * fit) / 2,
 										width: m.ancho * fit,
 										height: m.alto * fit,
-										filter: 'drop-shadow(0 8px 10px rgba(0,0,0,0.55))',
+										filter: 'drop-shadow(0 8px 8px rgba(20,30,40,0.4))',
 									}}
 								/>
 							</>
@@ -273,15 +270,15 @@ const Catalogo: React.FC<{e: Escena; proyecto: string}> = ({e, proyecto}) => {
 							position: 'absolute',
 							left: 0,
 							width: '100%',
-							top: grande ? 975 : 905 + i * 62,
+							top: grande ? 978 : 862 + i * 56,
 							textAlign: 'center',
 							fontFamily: FUENTE,
 							fontWeight: 900,
 							opacity: p,
 							transform: `translateY(${(1 - p) * 30}px)`,
 							...(grande
-								? {fontSize: 104, backgroundImage: ORO, WebkitBackgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 5px 0 rgba(0,0,0,.45))'}
-								: {fontSize: 34, letterSpacing: 3, color: '#ffe9b0', textTransform: 'uppercase'}),
+								? {fontSize: 108, whiteSpace: 'nowrap', backgroundImage: ORO, WebkitBackgroundClip: 'text', color: 'transparent', filter: 'drop-shadow(0 5px 0 rgba(0,0,0,.45))'}
+								: {fontSize: 50, letterSpacing: 1, color: '#ffe9b0', textTransform: 'uppercase', textShadow: '0 4px 0 rgba(0,0,0,0.4)'}),
 						}}
 					>
 						{t}
@@ -292,11 +289,11 @@ const Catalogo: React.FC<{e: Escena; proyecto: string}> = ({e, proyecto}) => {
 	);
 };
 
-const CapaFoto: React.FC<{e: Escena; proyecto: string; dur: number}> = ({e, proyecto, dur}) => {
+const CapaFoto: React.FC<{e: Escena; proyecto: string; dur: number; primera?: boolean}> = ({e, proyecto, dur, primera}) => {
 	const f = useCurrentFrame();
 	const {w, h} = VENTANA;
-	const alpha = interpolate(f, [0, OV], [0, 1], salida);
-	if (e.tipo === 'prenda') return <CapaPrenda e={e} proyecto={proyecto} dur={dur} />;
+	const alpha = primera ? 1 : interpolate(f, [0, OV], [0, 1], salida);
+	if (e.tipo === 'prenda') return <CapaPrenda e={e} proyecto={proyecto} dur={dur} primera={primera} />;
 	if (e.tipo === 'catalogo') return <Catalogo e={e} proyecto={proyecto} />;
 	if (e.tipo !== 'foto') return <AbsoluteFill style={{opacity: alpha}}><Tarjeta e={e} dur={dur} /></AbsoluteFill>;
 
@@ -346,13 +343,13 @@ const CapaFoto: React.FC<{e: Escena; proyecto: string; dur: number}> = ({e, proy
 /* ---------- Capa de texto ---------- */
 const Banner: React.FC<{texto: string; sub?: string; y: number; p: number}> = ({texto, sub, y, p}) => {
 	const largo = texto.length;
-	const tam = largo > 30 ? 62 : largo > 20 ? 70 : 78;
+	const tam = largo > 30 ? 74 : largo > 22 ? 84 : 94;
 	return (
 		<div
 			style={{
 				position: 'absolute',
-				left: 58,
-				width: W - 116,
+				left: 52,
+				width: W - 104,
 				top: y,
 				transform: `scale(${0.6 + 0.4 * p}) rotate(${(1 - p) * -3}deg)`,
 				opacity: clamp(p * 1.6, 0, 1),
@@ -362,7 +359,7 @@ const Banner: React.FC<{texto: string; sub?: string; y: number; p: number}> = ({
 		>
 			<div
 				style={{
-					padding: '22px 28px 24px',
+					padding: '20px 26px 22px',
 					borderRadius: 26,
 					textAlign: 'center',
 					background: 'linear-gradient(180deg,#e0343a 0%,#a8141b 100%)',
@@ -374,7 +371,7 @@ const Banner: React.FC<{texto: string; sub?: string; y: number; p: number}> = ({
 					{texto}
 				</div>
 				{sub ? (
-					<div style={{marginTop: 10, fontWeight: 800, fontSize: 38, letterSpacing: 3, color: '#ffe9a8', textTransform: 'uppercase'}}>{sub}</div>
+					<div style={{marginTop: 8, fontWeight: 900, fontSize: 56, letterSpacing: 2, color: '#ffe9a8', textTransform: 'uppercase'}}>{sub}</div>
 				) : null}
 			</div>
 		</div>
@@ -434,11 +431,11 @@ const Cinta: React.FC<{texto: string; y: number; p: number}> = ({texto, y, p}) =
 	);
 };
 
-const CapaTexto: React.FC<{e: Escena; dur: number}> = ({e, dur}) => {
+const CapaTexto: React.FC<{e: Escena; dur: number; primera?: boolean}> = ({e, dur, primera}) => {
 	const f = useCurrentFrame();
 	const {fps} = useVideoConfig();
 	const cfg = {damping: 11, stiffness: 150, mass: 0.7};
-	const pT = spring({frame: f - 3, fps, config: cfg});
+	const pT = primera ? 1 : spring({frame: f - 3, fps, config: cfg});
 	const pE = spring({frame: f - 12, fps, config: {damping: 14, stiffness: 130, mass: 0.8}});
 	const fuera = interpolate(f, [dur - 4, dur], [1, 0], salida);
 	return (
@@ -518,7 +515,7 @@ const Pill: React.FC<{texto: string; opacidad: number}> = ({texto, opacidad}) =>
 				position: 'absolute',
 				left: 0,
 				width: W,
-				top: 1482,
+				top: 1462,
 				display: 'flex',
 				justifyContent: 'center',
 				opacity: opacidad,
@@ -530,17 +527,17 @@ const Pill: React.FC<{texto: string; opacidad: number}> = ({texto, opacidad}) =>
 					display: 'flex',
 					alignItems: 'center',
 					gap: 16,
-					padding: '14px 34px',
+					padding: '16px 38px',
 					borderRadius: 60,
 					background: 'linear-gradient(180deg,#8f111a,#5c0a10)',
 					boxShadow: '0 0 0 4px #f4cf74, 0 10px 22px rgba(0,0,0,0.5)',
 					color: '#fff',
 					fontWeight: 900,
-					fontSize: 40,
-					letterSpacing: 2,
+					fontSize: 52,
+					letterSpacing: 1,
 				}}
 			>
-				<span style={{width: 20, height: 20, borderRadius: 20, background: '#ffd24a', opacity: pulso, boxShadow: `0 0 ${12 + 14 * pulso}px #ffd24a`}} />
+				<span style={{width: 26, height: 26, borderRadius: 26, background: '#ffd24a', opacity: pulso, boxShadow: `0 0 ${12 + 14 * pulso}px #ffd24a`}} />
 				ÚLTIMO DESPACHO: {texto}
 			</div>
 		</div>
@@ -553,7 +550,7 @@ export const Vitrina: React.FC<DatosVitrina> = (d) => {
 	const ini = inicios(d);
 	const ocultos = d.escenas
 		.map((e, i) => ({e, i}))
-		.filter(({e, i}) => e.ocultar_pill || i === 0)
+		.filter(({e}) => e.ocultar_pill)
 		.map(({e, i}) => [ini[i], ini[i] + cuadrosDe(e, d.fps)] as const);
 	let opPill = 1;
 	for (const [s, t] of ocultos) {
@@ -580,7 +577,7 @@ export const Vitrina: React.FC<DatosVitrina> = (d) => {
 			>
 				{d.escenas.map((e, i) => (
 					<Sequence key={e.id} from={ini[i]} durationInFrames={cuadrosDe(e, d.fps) + OV} layout="none">
-						<CapaFoto e={e} proyecto={d.proyecto} dur={cuadrosDe(e, d.fps)} />
+						<CapaFoto e={e} proyecto={d.proyecto} dur={cuadrosDe(e, d.fps)} primera={i === 0} />
 					</Sequence>
 				))}
 			</div>
@@ -588,7 +585,7 @@ export const Vitrina: React.FC<DatosVitrina> = (d) => {
 			<Nieve n={34} semilla="frente" tam={[3, 9]} vel={[3.2, 6.2]} opacidad={0.85} />
 			{d.escenas.map((e, i) => (
 				<Sequence key={`t-${e.id}`} from={ini[i]} durationInFrames={cuadrosDe(e, d.fps)} layout="none">
-					<CapaTexto e={e} dur={cuadrosDe(e, d.fps)} />
+					<CapaTexto e={e} dur={cuadrosDe(e, d.fps)} primera={i === 0} />
 				</Sequence>
 			))}
 			{(d.bloques ?? []).map((b, i) => {
